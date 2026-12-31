@@ -66,3 +66,93 @@
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
+
+.acf-galerie-4-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  background: rgba(0, 0, 0, 0.92);
+}
+
+.acf-galerie-4-lightbox[hidden] {
+  display: none;
+}
+
+.acf-galerie-4-lightbox__image {
+  display: block;
+  max-width: calc(100vw - 120px);
+  max-height: calc(100vh - 120px);
+  object-fit: contain;
+}
+
+.acf-galerie-4-lightbox__caption {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  color: #fff;
+  text-align: center;
+}
+
+.acf-galerie-4-lightbox__close,
+.acf-galerie-4-lightbox__previous,
+.acf-galerie-4-lightbox__next {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.acf-galerie-4-lightbox__close {
+  top: 16px;
+  right: 16px;
+}
+
+.acf-galerie-4-lightbox__previous {
+  top: 50%;
+  left: 16px;
+  transform: translateY(-50%);
+}
+
+.acf-galerie-4-lightbox__next {
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+}
+
+.acf-galerie-4-lightbox__close:focus-visible,
+.acf-galerie-4-lightbox__previous:focus-visible,
+.acf-galerie-4-lightbox__next:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .acf-galerie-4-lightbox {
+    padding: 12px;
+  }
+
+  .acf-galerie-4-lightbox__image {
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 100px);
+  }
+
+  .acf-galerie-4-lightbox__previous {
+    left: 8px;
+  }
+
+  .acf-galerie-4-lightbox__next {
+    right: 8px;
+  }
+}
