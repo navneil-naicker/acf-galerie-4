@@ -166,6 +166,16 @@
         previous_pointer_handled = true;
         show(get_current_index() - 1);
       });
+      previous.addEventListener("mousedown", function () {
+        if (previous_pointer_handled) return;
+        previous_pointer_handled = true;
+        show(get_current_index() - 1);
+      });
+      previous.addEventListener("touchstart", function () {
+        if (previous_pointer_handled) return;
+        previous_pointer_handled = true;
+        show(get_current_index() - 1);
+      }, { passive: true });
       previous.addEventListener("click", function () {
         if (previous_pointer_handled) {
           previous_pointer_handled = false;
@@ -177,6 +187,16 @@
         next_pointer_handled = true;
         show(get_current_index() + 1);
       });
+      next.addEventListener("mousedown", function () {
+        if (next_pointer_handled) return;
+        next_pointer_handled = true;
+        show(get_current_index() + 1);
+      });
+      next.addEventListener("touchstart", function () {
+        if (next_pointer_handled) return;
+        next_pointer_handled = true;
+        show(get_current_index() + 1);
+      }, { passive: true });
       next.addEventListener("click", function () {
         if (next_pointer_handled) {
           next_pointer_handled = false;
