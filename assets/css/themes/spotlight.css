@@ -1,0 +1,46 @@
+.acf-galerie-4-gallery--spotlight {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 180px;
+  gap: 12px;
+}
+
+.acf-galerie-4-gallery--spotlight .acf-galerie-4-gallery__item:first-child {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.acf-galerie-4-gallery--spotlight .acf-galerie-4-gallery__item--image img {
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.acf-galerie-4-gallery--spotlight .acf-galerie-4-gallery__item--file > a {
+  min-height: 160px;
+}
+
+.acf-galerie-4-gallery--spotlight .acf-galerie-4-gallery__item--video,
+.acf-galerie-4-gallery--spotlight .acf-galerie-4-gallery__item--video .wp-video,
+.acf-galerie-4-gallery--spotlight .acf-galerie-4-gallery__item--video video {
+  height: 100%;
+}
+
+@media (max-width: 900px) {
+  .acf-galerie-4-gallery--spotlight {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .acf-galerie-4-gallery--spotlight .acf-galerie-4-gallery__item:first-child {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 600px) {
+  .acf-galerie-4-gallery--spotlight {
+    grid-template-columns: 1fr;
+  }
+
+  .acf-galerie-4-gallery--spotlight .acf-galerie-4-gallery__item:first-child {
+    grid-column: span 1;
+  }
+}

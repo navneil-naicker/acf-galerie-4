@@ -30,7 +30,9 @@ ACF Galerie 4 is a versatile WordPress plugin designed to simplify the creation 
 The live selection count and improved maximum-limit behavior are optional per field and disabled by default. Enable **Live Selection Count and Improved Maximum Limit** in the Galerie 4 field settings to show the selected item count in the field and media picker, and include existing items when limiting new selections.
 
 == Shortcode ==
-Use `[acf_galerie_4 field="gallery_field"]` in a post or page to display an ACF Galerie 4 field from the current post. Add `post_id="123"` to select another post, or `size="large"` to choose the WordPress image size. Images link to their full-size file, and non-image media is displayed as a file link.
+Use `[acf_galerie_4 field="gallery_field"]` in a post or page to display an ACF Galerie 4 field from the current post. Add `post_id="123"` to select another post, `size="large"` to choose the WordPress image size, or `theme="masonry"` to choose a gallery design. Available themes are `grid` (default), `masonry`, `editorial`, `dark`, `compact`, `polaroid`, `rounded`, and `spotlight`. Images link to their full-size file, and non-image media is displayed as a file link.
+
+For a custom theme, use a unique lowercase slug such as `theme="mytheme"` and add CSS for `.acf-galerie-4-gallery--mytheme` in your theme stylesheet or WordPress Additional CSS. The plugin loads only the selected built-in theme CSS; custom theme CSS is supplied by your theme. WordPress video attachments play inline with controls; PDFs and other non-image/non-video media remain file links.
 
 === Links ===
 * [Website](https://galerie4.com/?utm_source=wordpress.org&utm_medium=free)

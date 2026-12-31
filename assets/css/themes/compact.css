@@ -1,0 +1,18 @@
+.acf-galerie-4-gallery--compact {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 120px), 1fr));
+  gap: 4px;
+}
+
+.acf-galerie-4-gallery--compact .acf-galerie-4-gallery__item--image img {
+  aspect-ratio: 1 / 1;
+}
+
+.acf-galerie-4-gallery--compact .acf-galerie-4-gallery__item--file > a {
+  min-height: 92px;
+  padding: 10px;
+}
+
+.acf-galerie-4-gallery--compact .acf-galerie-4-gallery__item--video {
+  min-width: 0;
+}

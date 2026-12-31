@@ -1,0 +1,13 @@
+.acf-galerie-4-gallery--grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+  gap: 16px;
+}
+
+.acf-galerie-4-gallery--grid .acf-galerie-4-gallery__item--image img {
+  aspect-ratio: 4 / 3;
+}
+
+.acf-galerie-4-gallery--grid .acf-galerie-4-gallery__item--video {
+  align-self: stretch;
+}

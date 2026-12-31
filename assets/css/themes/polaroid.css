@@ -1,0 +1,31 @@
+.acf-galerie-4-gallery--polaroid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+  gap: 24px;
+}
+
+.acf-galerie-4-gallery--polaroid .acf-galerie-4-gallery__item > a {
+  box-sizing: border-box;
+  padding: 10px 10px 18px;
+  border: 1px solid #ddd;
+  background: #fff;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 12%);
+}
+
+.acf-galerie-4-gallery--polaroid .acf-galerie-4-gallery__item--image img {
+  aspect-ratio: 1 / 1;
+}
+
+.acf-galerie-4-gallery--polaroid .acf-galerie-4-gallery__item--file > a {
+  min-height: 180px;
+  border: 1px solid #ddd;
+  background: #fff;
+}
+
+.acf-galerie-4-gallery--polaroid .acf-galerie-4-gallery__item--video {
+  box-sizing: border-box;
+  padding: 10px 10px 18px;
+  border: 1px solid #ddd;
+  background: #fff;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 12%);
+}

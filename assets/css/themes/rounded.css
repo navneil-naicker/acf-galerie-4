@@ -1,0 +1,25 @@
+.acf-galerie-4-gallery--rounded {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+  gap: 14px;
+}
+
+.acf-galerie-4-gallery--rounded .acf-galerie-4-gallery__item > a {
+  border-radius: 18px;
+}
+
+.acf-galerie-4-gallery--rounded .acf-galerie-4-gallery__item--image img {
+  aspect-ratio: 1 / 1;
+  border-radius: 18px;
+}
+
+.acf-galerie-4-gallery--rounded .acf-galerie-4-gallery__item--file > a {
+  border-radius: 18px;
+  border: 1px solid #dcdcde;
+  background: #f6f7f7;
+}
+
+.acf-galerie-4-gallery--rounded .acf-galerie-4-gallery__item--video {
+  overflow: hidden;
+  border-radius: 18px;
+}

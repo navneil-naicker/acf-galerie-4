@@ -1,0 +1,39 @@
+.acf-galerie-4-gallery--dark {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+  gap: 8px;
+  padding: 16px;
+  border-radius: 10px;
+  background: #111;
+}
+
+.acf-galerie-4-gallery--dark .acf-galerie-4-gallery__item > a {
+  border-radius: 6px;
+  background: #222;
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+
+.acf-galerie-4-gallery--dark .acf-galerie-4-gallery__item > a:hover {
+  opacity: 0.88;
+  transform: translateY(-2px);
+}
+
+.acf-galerie-4-gallery--dark .acf-galerie-4-gallery__item--image img {
+  aspect-ratio: 1 / 1;
+}
+
+.acf-galerie-4-gallery--dark .acf-galerie-4-gallery__item--file > a {
+  border-color: #444;
+  color: #fff;
+  background: #222;
+}
+
+.acf-galerie-4-gallery--dark .acf-galerie-4-gallery__file-type {
+  color: #bbb;
+}
+
+.acf-galerie-4-gallery--dark .acf-galerie-4-gallery__item--video {
+  overflow: hidden;
+  border-radius: 6px;
+  background: #222;
+}

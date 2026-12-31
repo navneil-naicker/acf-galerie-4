@@ -1,0 +1,24 @@
+.acf-galerie-4-gallery--masonry {
+  display: block;
+  columns: 3 220px;
+  column-gap: 16px;
+}
+
+.acf-galerie-4-gallery--masonry .acf-galerie-4-gallery__item {
+  break-inside: avoid;
+  margin-bottom: 16px;
+}
+
+.acf-galerie-4-gallery--masonry .acf-galerie-4-gallery__item > a {
+  display: block;
+  height: auto;
+}
+
+.acf-galerie-4-gallery--masonry .acf-galerie-4-gallery__item--image img {
+  height: auto;
+  aspect-ratio: auto;
+}
+
+.acf-galerie-4-gallery--masonry .acf-galerie-4-gallery__item--video {
+  width: 100%;
+}

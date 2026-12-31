@@ -1,7 +1,4 @@
 .acf-galerie-4-gallery {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
-  gap: 16px;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -23,8 +20,16 @@
 .acf-galerie-4-gallery__item--image img {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 3;
   object-fit: cover;
+}
+
+.acf-galerie-4-gallery__item--video .wp-video {
+  width: 100% !important;
+}
+
+.acf-galerie-4-gallery__item--video video {
+  width: 100% !important;
+  height: auto;
 }
 
 .acf-galerie-4-gallery__item--file > a {

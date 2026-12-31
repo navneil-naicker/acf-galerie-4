@@ -8,18 +8,64 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 class acfg4_frontend_gallery {
+	private $footer_themes = array();
+
 	public function __construct() {
 		add_shortcode( 'acf_galerie_4', array( $this, 'render_shortcode' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_styles' ) );
+		add_action( 'wp_footer', array( $this, 'print_footer_theme_styles' ) );
 	}
 
 	public function enqueue_styles() {
 		wp_enqueue_style(
 			'acfg4-frontend-gallery',
-			ACFG4_PLUGIN_URL . 'assets/css/frontend-gallery.css',
+			ACFG4_PLUGIN_URL . 'assets/css/theme.css',
 			array(),
 			ACFG4_VERSION
 		);
+
+		$post = get_post();
+		if ( ! $post || ! is_string( $post->post_content ) ) {
+			return;
+		}
+
+		preg_match_all( '/\[acf_galerie_4\b([^\]]*)\]/i', $post->post_content, $matches );
+		foreach ( $matches[1] as $attribute_string ) {
+			$attributes = shortcode_parse_atts( $attribute_string );
+			$theme      = sanitize_key( is_array( $attributes ) && isset( $attributes['theme'] ) ? $attributes['theme'] : 'grid' );
+			$this->enqueue_theme_style( $theme ?: 'grid' );
+		}
+	}
+
+	private function enqueue_theme_style( $theme ) {
+		if ( ! in_array( $theme, $this->get_builtin_themes(), true ) ) {
+			return;
+		}
+
+		wp_enqueue_style(
+			'acfg4-frontend-gallery-' . $theme,
+			ACFG4_PLUGIN_URL . 'assets/css/themes/' . $theme . '.css',
+			array( 'acfg4-frontend-gallery' ),
+			ACFG4_VERSION
+		);
+	}
+
+	private function get_builtin_themes() {
+		return array( 'grid', 'masonry', 'editorial', 'dark', 'compact', 'polaroid', 'rounded', 'spotlight' );
+	}
+
+	public function print_footer_theme_styles() {
+		foreach ( array_unique( $this->footer_themes ) as $theme ) {
+			if ( ! in_array( $theme, $this->get_builtin_themes(), true ) || wp_style_is( 'acfg4-frontend-gallery-' . $theme, 'enqueued' ) ) {
+				continue;
+			}
+
+			printf(
+				'<link rel="stylesheet" id="acfg4-frontend-gallery-%1$s-footer" href="%2$s" media="all">',
+				esc_attr( $theme ),
+				esc_url( ACFG4_PLUGIN_URL . 'assets/css/themes/' . $theme . '.css?ver=' . rawurlencode( ACFG4_VERSION ) )
+			);
+		}
 	}
 
 	/**
@@ -38,6 +84,7 @@ class acfg4_frontend_gallery {
 				'field'   => '',
 				'post_id' => get_the_ID(),
 				'size'    => 'medium_large',
+				'theme'   => 'grid',
 			),
 			$attributes,
 			'acf_galerie_4'
@@ -46,6 +93,11 @@ class acfg4_frontend_gallery {
 		$field_name = sanitize_text_field( $attributes['field'] );
 		$post_id    = absint( $attributes['post_id'] );
 		$size       = sanitize_key( $attributes['size'] );
+		$theme      = sanitize_key( $attributes['theme'] );
+		if ( '' === $theme ) {
+			$theme = 'grid';
+		}
+		$this->footer_themes[] = $theme;
 
 		if ( '' === $field_name || ! $post_id ) {
 			return '';
@@ -93,6 +145,26 @@ class acfg4_frontend_gallery {
 				continue;
 			}
 
+			if ( wp_attachment_is( 'video', $attachment_id ) ) {
+				$video = wp_video_shortcode(
+					array(
+						'src'      => $url,
+						'preload'  => 'metadata',
+						'controls' => 'controls',
+					)
+				);
+
+				if ( ! $video ) {
+					continue;
+				}
+
+				$items .= sprintf(
+					'<li class="acf-galerie-4-gallery__item acf-galerie-4-gallery__item--video">%s</li>',
+					$video
+				);
+				continue;
+			}
+
 			$title     = get_the_title( $attachment_id );
 			$file_path = wp_parse_url( $url, PHP_URL_PATH );
 			$file_type = strtoupper( pathinfo( is_string( $file_path ) ? $file_path : '', PATHINFO_EXTENSION ) );
@@ -108,6 +180,6 @@ class acfg4_frontend_gallery {
 			return '';
 		}
 
-		return '<ul class="acf-galerie-4-gallery">' . $items . '</ul>';
+		return '<ul class="acf-galerie-4-gallery acf-galerie-4-gallery--' . esc_attr( $theme ) . '">' . $items . '</ul>';
 	}
 }
