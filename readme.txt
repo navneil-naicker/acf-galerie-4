@@ -55,6 +55,22 @@ The ACF Galerie 4 plugin is also available in a professional version, offering m
 3. Install and Activate ACF Galerie 4 from your Plugins page
 
 == Changelog ==
+= 1.4.7 =
+* [Added] Shortcode theme selection with `grid`, `masonry`, `editorial`, `dark`, `compact`, `polaroid`, `rounded`, and `spotlight` themes.
+* [Added] Custom theme CSS support using a unique `theme="mytheme"` shortcode slug and `.acf-galerie-4-gallery--mytheme` CSS.
+* [Added] Split theme assets so only the selected built-in theme CSS is loaded.
+* [Added] Inline playback for WordPress video attachments with controls and metadata preload.
+* [Added] WordPress-generated PDF first-page previews with a file-card fallback when no preview exists.
+* [Added] Optional custom cover images for images, videos, PDFs, audio, and other media.
+* [Added] Media editor popup with Alt Text, Title, Caption, and Description fields.
+* [Added] Replace Media workflow using the WordPress Media Library.
+* [Added] Details and Media tabs in the media editor popup.
+* [Added] Hover action container for Edit this media and Remove this media controls.
+* [Improved] Cover image priority: custom cover, WordPress PDF preview, then file card.
+* [Improved] Media editor popup layout, responsive behavior, tab spacing, and Save Changes footer.
+* [Improved] Custom cover mappings are stored per post and ACF field key.
+* [Fixed] Existing WordPress PDF thumbnail metadata is now used in the admin gallery.
+
 = 1.4.6 =
 * [Fixed] Removed the limit on container height
 
