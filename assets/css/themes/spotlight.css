@@ -15,6 +15,11 @@
   aspect-ratio: auto;
 }
 
+.acf-galerie-4-gallery--spotlight .acf-galerie-4-gallery__item--pdf-preview img {
+  height: 100%;
+  aspect-ratio: auto;
+}
+
 .acf-galerie-4-gallery--spotlight .acf-galerie-4-gallery__item--file > a {
   min-height: 160px;
 }

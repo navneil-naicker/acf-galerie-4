@@ -13,6 +13,10 @@
   border-radius: 18px;
 }
 
+.acf-galerie-4-gallery--rounded .acf-galerie-4-gallery__item--pdf-preview img {
+  border-radius: 18px;
+}
+
 .acf-galerie-4-gallery--rounded .acf-galerie-4-gallery__item--file > a {
   border-radius: 18px;
   border: 1px solid #dcdcde;

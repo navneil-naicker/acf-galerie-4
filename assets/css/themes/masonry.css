@@ -19,6 +19,11 @@
   aspect-ratio: auto;
 }
 
+.acf-galerie-4-gallery--masonry .acf-galerie-4-gallery__item--pdf-preview img {
+  height: auto;
+  aspect-ratio: auto;
+}
+
 .acf-galerie-4-gallery--masonry .acf-galerie-4-gallery__item--video {
   width: 100%;
 }

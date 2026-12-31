@@ -91,6 +91,9 @@ class acfg4_register_field_type extends \acf_field
 		parent::__construct();
 
 		add_filter('plugin_action_links_acf-galerie-4/acf-galerie-4.php', array($this, 'add_action_link'));
+		add_action('wp_ajax_acfg4_save_pdf_cover', array($this, 'save_pdf_cover'));
+		add_action('wp_ajax_acfg4_save_media_details', array($this, 'save_media_details'));
+		add_action('wp_ajax_acfg4_replace_media', array($this, 'replace_media'));
 	}
 
 	/**
@@ -214,6 +217,25 @@ class acfg4_register_field_type extends \acf_field
 
 		$button_label = !empty($field['button_label']) ? $field['button_label'] : __('Add Media', 'acf-galerie-4');
 		$enable_selection_feedback = !empty($field['enable_selection_feedback']);
+		$post_id = (int) get_the_ID();
+		$cover_mapping = array();
+		if ($post_id) {
+			$cover_mapping = json_decode((string) get_post_meta($post_id, '_acfg4_gallery_covers_' . sanitize_key($field['key']), true), true);
+			if (!is_array($cover_mapping)) {
+				$cover_mapping = array();
+			}
+		}
+		$cover_mapping_json = wp_json_encode(array_map('intval', $cover_mapping));
+		$cover_urls = array();
+		foreach ($cover_mapping as $pdf_id => $cover_id) {
+			$cover_url = wp_attachment_is_image((int) $cover_id)
+				? (wp_get_attachment_image_url((int) $cover_id, 'medium') ?: wp_get_attachment_image_url((int) $cover_id, 'full'))
+				: '';
+			if ($cover_url) {
+				$cover_urls[(int) $pdf_id] = $cover_url;
+			}
+		}
+		$cover_urls_json = wp_json_encode($cover_urls);
 ?>
 		<div>
 			<div class="<?php echo esc_attr($this->add_class('container')); ?>">
@@ -244,30 +266,50 @@ class acfg4_register_field_type extends \acf_field
 					data-min-selection="<?php echo esc_attr($field['min_selection'] ?? ''); ?>"
 					data-max-selection="<?php echo esc_attr($field['max_selection'] ?? ''); ?>"
 					data-enable-selection-feedback="<?php echo esc_attr($enable_selection_feedback ? '1' : '0'); ?>"
-					data-button-label="<?php echo esc_attr($button_label); ?>">
+					data-button-label="<?php echo esc_attr($button_label); ?>"
+					data-post-id="<?php echo esc_attr($post_id); ?>"
+					data-field-key="<?php echo esc_attr($field['key']); ?>"
+					data-cover-mapping="<?php echo esc_attr($cover_mapping_json ?: '{}'); ?>"
+					data-cover-urls="<?php echo esc_attr($cover_urls_json ?: '{}'); ?>">
 					<?php if ($attachments): ?>
 						<?php
 			foreach ($attachments as $item):
 				$attachment_id = $item['attachment']->ID;
 				$attachment_title = $item['attachment']->post_title;
+				$attachment_caption = $item['attachment']->post_excerpt;
+				$attachment_description = $item['attachment']->post_content;
+				$attachment_alt = get_post_meta($attachment_id, '_wp_attachment_image_alt', true);
 				$thumbnail_class = $this->add_class('attachment-thumbnail');
 				$thumbnail = $item['metadata']['thumbnail']['file_url'] ?? "";
+				$attachment_mime = $item['attachment']->post_mime_type;
+				$cover_id = (int) ($cover_mapping[$attachment_id] ?? 0);
+				$cover_url = $cover_id && wp_attachment_is_image($cover_id)
+					? (wp_get_attachment_image_url($cover_id, 'medium') ?: wp_get_attachment_image_url($cover_id, 'full'))
+					: '';
+				if ($cover_url) {
+					$thumbnail = $cover_url;
+				}
 				if (empty($thumbnail)):
 					$thumbnail = includes_url('images/media/text.png');
 					$thumbnail_class = $this->add_class('attachment-icon');
 				endif;
 ?>
-							<div data-id="<?php echo esc_attr($attachment_id); ?>" class="<?php echo esc_attr('attachment-thumbnail-container'); ?> <?php echo esc_attr("attachment-thumbnail-container-{$attachment_id}"); ?> <?php echo esc_attr($thumbnail_class); ?>">
+							<div data-id="<?php echo esc_attr($attachment_id); ?>" data-mime="<?php echo esc_attr($attachment_mime); ?>" data-cover-id="<?php echo esc_attr($cover_id); ?>" data-preview-url="<?php echo esc_url($item['metadata']['thumbnail']['file_url'] ?? ''); ?>" data-fallback-icon="<?php echo esc_url(includes_url('images/media/text.png')); ?>" data-media-image-url="<?php echo esc_url(wp_attachment_is_image($attachment_id) ? (wp_get_attachment_image_url($attachment_id, 'medium') ?: wp_get_attachment_image_url($attachment_id, 'full')) : ''); ?>" data-alt="<?php echo esc_attr($attachment_alt); ?>" data-title="<?php echo esc_attr($attachment_title); ?>" data-caption="<?php echo esc_attr($attachment_caption); ?>" data-description="<?php echo esc_attr($attachment_description); ?>" class="<?php echo esc_attr('attachment-thumbnail-container'); ?> <?php echo esc_attr("attachment-thumbnail-container-{$attachment_id}"); ?> <?php echo esc_attr($thumbnail_class); ?>">
 								<input type="hidden" name="<?php echo esc_attr($field['name']); ?>[]" value="<?php echo esc_attr($attachment_id); ?>" />
-								<button
-									type="button"
-									class="<?php echo esc_attr($this->add_class('remove-attachment')); ?>"
-									title="Remove this media">
-									<span class="dashicons dashicons-trash"></span>
-								</button>
+								<div class="<?php echo esc_attr($this->add_class('media-actions')); ?>">
+									<button
+										type="button"
+										class="<?php echo esc_attr($this->add_class('remove-attachment')); ?>"
+										title="Remove this media">
+										<span class="dashicons dashicons-trash"></span>
+									</button>
+									<button type="button" class="<?php echo esc_attr($this->add_class('edit-cover')); ?>" title="<?php echo esc_attr__('Edit this media', 'acf-galerie-4'); ?>">
+										<span class="dashicons dashicons-edit"></span>
+									</button>
+								</div>
 								<img 
 									src="<?php echo esc_url($thumbnail); ?>"
-									alt="<?php echo esc_attr($attachment_title); ?>"
+									alt="<?php echo esc_attr($attachment_alt ?: $attachment_title); ?>"
 									title="<?php echo esc_attr($attachment_title); ?>"
 								/>
 								<?php if ($thumbnail_class == $this->add_class('attachment-icon')): ?>
@@ -451,6 +493,16 @@ class acfg4_register_field_type extends \acf_field
 						"file_size" => $file_size,
 						'file_url' => $file_url ?? ""
 					);
+					if ('application/pdf' === $attachment->post_mime_type) {
+						$attachment_metadata = wp_get_attachment_metadata($attachment->ID);
+						$preview_file = $attachment_metadata['sizes']['thumbnail']['file'] ?? '';
+						if (is_string($preview_file) && '' !== $preview_file && $file_url) {
+							$metadata['thumbnail'] = array(
+								'file' => $preview_file,
+								'file_url' => trailingslashit(dirname($file_url)) . $preview_file,
+							);
+						}
+					}
 				}
 				else {
 					$md = wp_get_attachment_metadata($attachment->ID);
@@ -483,6 +535,184 @@ class acfg4_register_field_type extends \acf_field
 		}
 
 		return $attachment_data;
+	}
+
+	public function save_pdf_cover()
+	{
+		check_ajax_referer('acfg4_save_pdf_cover', 'nonce');
+
+		$post_id = (int) ($_POST['post_id'] ?? 0);
+		$field_key = sanitize_key(wp_unslash($_POST['field_key'] ?? ''));
+		$pdf_id = (int) ($_POST['pdf_id'] ?? 0);
+		$cover_id = (int) ($_POST['cover_id'] ?? 0);
+
+		if (!$post_id || !$field_key || !$pdf_id || !current_user_can('edit_post', $post_id)) {
+			wp_send_json_error(array('message' => __('Invalid PDF cover request.', 'acf-galerie-4')), 400);
+		}
+
+		$field = get_field_object($field_key, $post_id, false, true);
+		$field_value = is_array($field) ? (array) ($field['value'] ?? array()) : array();
+		if (!in_array($pdf_id, array_map('intval', $field_value), true) || 'attachment' !== get_post_type($pdf_id)) {
+			wp_send_json_error(array('message' => __('The media is not in this gallery.', 'acf-galerie-4')), 400);
+		}
+
+		if ($cover_id && !wp_attachment_is_image($cover_id)) {
+			wp_send_json_error(array('message' => __('The cover must be an image.', 'acf-galerie-4')), 400);
+		}
+
+		$meta_key = '_acfg4_gallery_covers_' . $field_key;
+		$mapping = json_decode((string) get_post_meta($post_id, $meta_key, true), true);
+		if (!is_array($mapping)) {
+			$mapping = array();
+		}
+
+		if ($cover_id) {
+			$mapping[$pdf_id] = $cover_id;
+		} else {
+			unset($mapping[$pdf_id]);
+		}
+
+		if ($mapping) {
+			update_post_meta($post_id, $meta_key, wp_json_encode($mapping));
+		} else {
+			delete_post_meta($post_id, $meta_key);
+		}
+
+		$preview_url = '';
+		$metadata = wp_get_attachment_metadata($pdf_id);
+		$preview_file = is_array($metadata) ? ($metadata['sizes']['thumbnail']['file'] ?? '') : '';
+		$pdf_url = wp_get_attachment_url($pdf_id);
+		if (is_string($preview_file) && '' !== $preview_file && $pdf_url) {
+			$preview_url = trailingslashit(dirname($pdf_url)) . $preview_file;
+		}
+
+		wp_send_json_success(array(
+			'cover_id' => $cover_id,
+			'cover_url' => $cover_id ? (wp_get_attachment_image_url($cover_id, 'medium') ?: wp_get_attachment_image_url($cover_id, 'full')) : '',
+			'preview_url' => $preview_url,
+		));
+	}
+
+	public function save_media_details()
+	{
+		check_ajax_referer('acfg4_save_media_details', 'nonce');
+
+		$post_id = (int) ($_POST['post_id'] ?? 0);
+		$field_key = sanitize_key(wp_unslash($_POST['field_key'] ?? ''));
+		$media_id = (int) ($_POST['media_id'] ?? 0);
+		$alt = sanitize_text_field(wp_unslash($_POST['alt'] ?? ''));
+		$title = sanitize_text_field(wp_unslash($_POST['title'] ?? ''));
+		$caption = wp_kses_post(wp_unslash($_POST['caption'] ?? ''));
+		$description = wp_kses_post(wp_unslash($_POST['description'] ?? ''));
+
+		if (!$post_id || !$field_key || !$media_id || !current_user_can('edit_post', $post_id) || !current_user_can('edit_post', $media_id)) {
+			wp_send_json_error(array('message' => __('Invalid media details request.', 'acf-galerie-4')), 400);
+		}
+
+		$field = get_field_object($field_key, $post_id, false, true);
+		$field_value = is_array($field) ? (array) ($field['value'] ?? array()) : array();
+		if (!in_array($media_id, array_map('intval', $field_value), true) || 'attachment' !== get_post_type($media_id)) {
+			wp_send_json_error(array('message' => __('The media is not in this gallery.', 'acf-galerie-4')), 400);
+		}
+
+		$updated = wp_update_post(array(
+			'ID' => $media_id,
+			'post_title' => $title,
+			'post_excerpt' => $caption,
+			'post_content' => $description,
+		), true);
+		if (is_wp_error($updated)) {
+			wp_send_json_error(array('message' => $updated->get_error_message()), 400);
+		}
+
+		if ($alt) {
+			update_post_meta($media_id, '_wp_attachment_image_alt', $alt);
+		} else {
+			delete_post_meta($media_id, '_wp_attachment_image_alt');
+		}
+
+		wp_send_json_success(array(
+			'alt' => $alt,
+			'title' => $title,
+			'caption' => $caption,
+			'description' => $description,
+		));
+	}
+
+	public function replace_media()
+	{
+		check_ajax_referer('acfg4_replace_media', 'nonce');
+
+		$post_id = (int) ($_POST['post_id'] ?? 0);
+		$field_key = sanitize_key(wp_unslash($_POST['field_key'] ?? ''));
+		$old_media_id = (int) ($_POST['old_media_id'] ?? 0);
+		$new_media_id = (int) ($_POST['new_media_id'] ?? 0);
+
+		if (!$post_id || !$field_key || !$old_media_id || !$new_media_id || !current_user_can('edit_post', $post_id)) {
+			wp_send_json_error(array('message' => __('Invalid replace media request.', 'acf-galerie-4')), 400);
+		}
+
+		$field = get_field_object($field_key, $post_id, false, true);
+		$field_value = is_array($field) ? (array) ($field['value'] ?? array()) : array();
+		$field_ids = array_map('intval', $field_value);
+		$old_index = array_search($old_media_id, $field_ids, true);
+		if (false === $old_index || 'attachment' !== get_post_type($new_media_id)) {
+			wp_send_json_error(array('message' => __('The media cannot be replaced.', 'acf-galerie-4')), 400);
+		}
+		if ($new_media_id !== $old_media_id && in_array($new_media_id, $field_ids, true)) {
+			wp_send_json_error(array('message' => __('The replacement media is already in this gallery.', 'acf-galerie-4')), 400);
+		}
+
+		if ($new_media_id !== $old_media_id) {
+			$field_ids[$old_index] = $new_media_id;
+			$updated = update_field($field_key, $field_ids, $post_id);
+			if (false === $updated) {
+				wp_send_json_error(array('message' => __('Could not update the gallery field.', 'acf-galerie-4')), 400);
+			}
+
+			$meta_key = '_acfg4_gallery_covers_' . $field_key;
+			$mapping = json_decode((string) get_post_meta($post_id, $meta_key, true), true);
+			if (!is_array($mapping)) {
+				$mapping = array();
+			}
+			if (isset($mapping[$old_media_id])) {
+				$mapping[$new_media_id] = $mapping[$old_media_id];
+				unset($mapping[$old_media_id]);
+				update_post_meta($post_id, $meta_key, wp_json_encode($mapping));
+			}
+		}
+
+		$cover_id = 0;
+		$mapping = json_decode((string) get_post_meta($post_id, '_acfg4_gallery_covers_' . $field_key, true), true);
+		if (is_array($mapping)) {
+			$cover_id = (int) ($mapping[$new_media_id] ?? 0);
+		}
+		$cover_url = $cover_id && wp_attachment_is_image($cover_id)
+			? (wp_get_attachment_image_url($cover_id, 'medium') ?: wp_get_attachment_image_url($cover_id, 'full'))
+			: '';
+
+		$preview_url = '';
+		$metadata = wp_get_attachment_metadata($new_media_id);
+		$preview_file = is_array($metadata) ? ($metadata['sizes']['thumbnail']['file'] ?? '') : '';
+		$media_url = wp_get_attachment_url($new_media_id);
+		if (is_string($preview_file) && '' !== $preview_file && $media_url) {
+			$preview_url = trailingslashit(dirname($media_url)) . $preview_file;
+		}
+
+		$attachment = get_post($new_media_id);
+		wp_send_json_success(array(
+			'media_id' => $new_media_id,
+			'mime' => $attachment ? $attachment->post_mime_type : '',
+			'title' => $attachment ? $attachment->post_title : '',
+			'caption' => $attachment ? $attachment->post_excerpt : '',
+			'description' => $attachment ? $attachment->post_content : '',
+			'alt' => get_post_meta($new_media_id, '_wp_attachment_image_alt', true),
+			'cover_id' => $cover_id,
+			'cover_url' => $cover_url,
+			'preview_url' => $preview_url,
+			'media_url' => $media_url ?: '',
+			'media_image_url' => wp_attachment_is_image($new_media_id) ? (wp_get_attachment_image_url($new_media_id, 'medium') ?: wp_get_attachment_image_url($new_media_id, 'full')) : '',
+		));
 	}
 
 	/**
@@ -550,6 +780,16 @@ class acfg4_register_field_type extends \acf_field
 
 		wp_enqueue_script($this->add_class('js'));
 		wp_enqueue_style($this->add_class('css'));
+		wp_localize_script(
+			$this->add_class('js'),
+			'acf_galerie_4_cover',
+			array(
+				'ajax_url' => admin_url('admin-ajax.php'),
+				'nonce'    => wp_create_nonce('acfg4_save_pdf_cover'),
+				'details_nonce' => wp_create_nonce('acfg4_save_media_details'),
+				'replace_nonce' => wp_create_nonce('acfg4_replace_media'),
+			)
+		);
 
 		// register & include JS
 		wp_enqueue_script('jquery-ui-sortable');

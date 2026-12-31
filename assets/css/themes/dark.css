@@ -22,6 +22,11 @@
   aspect-ratio: 1 / 1;
 }
 
+.acf-galerie-4-gallery--dark .acf-galerie-4-gallery__item--pdf-preview img {
+  aspect-ratio: 4 / 5;
+  border-radius: 6px;
+}
+
 .acf-galerie-4-gallery--dark .acf-galerie-4-gallery__item--file > a {
   border-color: #444;
   color: #fff;

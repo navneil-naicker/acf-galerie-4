@@ -8,6 +8,10 @@
   aspect-ratio: 1 / 1;
 }
 
+.acf-galerie-4-gallery--compact .acf-galerie-4-gallery__item--pdf-preview img {
+  aspect-ratio: 1 / 1;
+}
+
 .acf-galerie-4-gallery--compact .acf-galerie-4-gallery__item--file > a {
   min-height: 92px;
   padding: 10px;
