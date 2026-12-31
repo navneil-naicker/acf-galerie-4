@@ -10,6 +10,7 @@
   var previous_button = null;
   var next_button = null;
   var previous_overflow = "";
+  var carousel_count = 0;
 
   function create_lightbox() {
     if (lightbox) return;
@@ -87,6 +88,96 @@
       close_lightbox();
       return;
     }
+
+    function initialize_carousel(gallery) {
+      if (!gallery || gallery.dataset.acfg4CarouselInitialized) return;
+      gallery.dataset.acfg4CarouselInitialized = "true";
+      var items = Array.prototype.slice.call(gallery.children);
+      if (!items.length) return;
+      var wrapper = document.createElement("div");
+      wrapper.className = "acf-galerie-4-carousel";
+      wrapper.tabIndex = 0;
+      wrapper.setAttribute("role", "region");
+      wrapper.setAttribute("aria-label", "Media carousel");
+      gallery.parentNode.insertBefore(wrapper, gallery);
+      wrapper.appendChild(gallery);
+      var controls = document.createElement("div");
+      controls.className = "acf-galerie-4-carousel__controls";
+      controls.innerHTML =
+        '<button type="button" class="acf-galerie-4-carousel__previous" aria-label="Previous media">&lsaquo;</button>' +
+        '<div class="acf-galerie-4-carousel__dots" aria-label="Choose media"></div>' +
+        '<button type="button" class="acf-galerie-4-carousel__next" aria-label="Next media">&rsaquo;</button>';
+      wrapper.appendChild(controls);
+      var previous = controls.querySelector(".acf-galerie-4-carousel__previous");
+      var next = controls.querySelector(".acf-galerie-4-carousel__next");
+      var dots = controls.querySelector(".acf-galerie-4-carousel__dots");
+      var index = 0;
+      var touch_x = null;
+      var id = "acf-galerie-4-carousel-" + (++carousel_count);
+      gallery.id = id;
+      wrapper.setAttribute("aria-controls", id);
+      previous.setAttribute("aria-controls", id);
+      next.setAttribute("aria-controls", id);
+
+      function show(new_index) {
+        index = (new_index + items.length) % items.length;
+        gallery.style.transform = "translate3d(-" + (index * 100) + "%, 0, 0)";
+        Array.prototype.forEach.call(dots.children, function (dot, dot_index) {
+          dot.classList.toggle("is-active", dot_index === index);
+          dot.setAttribute("aria-current", dot_index === index ? "true" : "false");
+        });
+        items.forEach(function (item, item_index) {
+          item.setAttribute("aria-hidden", item_index === index ? "false" : "true");
+          item.inert = item_index !== index;
+        });
+      }
+
+      items.forEach(function (item, item_index) {
+        var dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "acf-galerie-4-carousel__dot";
+        dot.setAttribute("aria-label", "Show media " + (item_index + 1));
+        dot.addEventListener("click", function () {
+          show(item_index);
+        });
+        dots.appendChild(dot);
+      });
+
+      previous.addEventListener("click", function () {
+        show(index - 1);
+      });
+      next.addEventListener("click", function () {
+        show(index + 1);
+      });
+      wrapper.addEventListener("keydown", function (event) {
+        if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          show(index - 1);
+        } else if (event.key === "ArrowRight") {
+          event.preventDefault();
+          show(index + 1);
+        }
+      });
+      wrapper.addEventListener("touchstart", function (event) {
+        touch_x = event.changedTouches[0].clientX;
+      }, { passive: true });
+      wrapper.addEventListener("touchend", function (event) {
+        if (touch_x === null) return;
+        var distance = event.changedTouches[0].clientX - touch_x;
+        touch_x = null;
+        if (Math.abs(distance) < 40) return;
+        show(distance > 0 ? index - 1 : index + 1);
+      }, { passive: true });
+      if (items.length < 2) {
+        controls.hidden = true;
+      }
+      show(0);
+    }
+
+    function initialize_carousels() {
+      var galleries = document.querySelectorAll(".acf-galerie-4-gallery--carousel");
+      Array.prototype.forEach.call(galleries, initialize_carousel);
+    }
     if (event.key === "ArrowLeft") {
       previous_image();
       return;
@@ -118,4 +209,9 @@
     open_lightbox(link);
   });
   document.addEventListener("keydown", trap_focus);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initialize_carousels);
+  } else {
+    initialize_carousels();
+  }
 })();
