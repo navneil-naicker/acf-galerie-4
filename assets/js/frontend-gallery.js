@@ -81,15 +81,7 @@
     show_image(active_index + 1);
   }
 
-  function trap_focus(event) {
-    if (!lightbox || lightbox.hidden) return;
-    if (event.key === "Escape") {
-      event.preventDefault();
-      close_lightbox();
-      return;
-    }
-
-    function initialize_carousel(gallery) {
+  function initialize_carousel(gallery) {
       if (!gallery || gallery.dataset.acfg4CarouselInitialized) return;
       gallery.dataset.acfg4CarouselInitialized = "true";
       var items = Array.prototype.slice.call(gallery.children);
@@ -113,35 +105,55 @@
       var dots = controls.querySelector(".acf-galerie-4-carousel__dots");
       var index = 0;
       var touch_x = null;
+      var visible_count = 3;
       var id = "acf-galerie-4-carousel-" + (++carousel_count);
       gallery.id = id;
       wrapper.setAttribute("aria-controls", id);
       previous.setAttribute("aria-controls", id);
       next.setAttribute("aria-controls", id);
 
+      function get_visible_count() {
+        if (window.innerWidth <= 600) return 1;
+        if (window.innerWidth <= 900) return 2;
+        return 3;
+      }
+
+      function build_dots() {
+        dots.innerHTML = "";
+        var max_index = Math.max(0, items.length - visible_count);
+        for (var dot_index = 0; dot_index <= max_index; dot_index += 1) {
+          var dot = document.createElement("button");
+          dot.type = "button";
+          dot.className = "acf-galerie-4-carousel__dot";
+          dot.setAttribute("aria-label", "Show media starting at " + (dot_index + 1));
+          (function (start_index) {
+            dot.addEventListener("click", function () {
+              show(start_index);
+            });
+          })(dot_index);
+          dots.appendChild(dot);
+        }
+      }
+
       function show(new_index) {
-        index = (new_index + items.length) % items.length;
-        gallery.style.transform = "translate3d(-" + (index * 100) + "%, 0, 0)";
+        visible_count = get_visible_count();
+        var max_index = Math.max(0, items.length - visible_count);
+        index = Math.max(0, Math.min(new_index, max_index));
+        var item_offset = items[index] ? items[index].offsetLeft - gallery.offsetLeft : 0;
+        gallery.style.transform = "translate3d(-" + item_offset + "px, 0, 0)";
         Array.prototype.forEach.call(dots.children, function (dot, dot_index) {
           dot.classList.toggle("is-active", dot_index === index);
           dot.setAttribute("aria-current", dot_index === index ? "true" : "false");
         });
         items.forEach(function (item, item_index) {
-          item.setAttribute("aria-hidden", item_index === index ? "false" : "true");
-          item.inert = item_index !== index;
+          var visible = item_index >= index && item_index < index + visible_count;
+          item.setAttribute("aria-hidden", visible ? "false" : "true");
+          item.inert = !visible;
         });
+        controls.hidden = items.length < 2;
+        previous.disabled = index === 0;
+        next.disabled = index >= max_index;
       }
-
-      items.forEach(function (item, item_index) {
-        var dot = document.createElement("button");
-        dot.type = "button";
-        dot.className = "acf-galerie-4-carousel__dot";
-        dot.setAttribute("aria-label", "Show media " + (item_index + 1));
-        dot.addEventListener("click", function () {
-          show(item_index);
-        });
-        dots.appendChild(dot);
-      });
 
       previous.addEventListener("click", function () {
         show(index - 1);
@@ -168,15 +180,30 @@
         if (Math.abs(distance) < 40) return;
         show(distance > 0 ? index - 1 : index + 1);
       }, { passive: true });
-      if (items.length < 2) {
-        controls.hidden = true;
-      }
+      window.addEventListener("resize", function () {
+        var old_visible = visible_count;
+        visible_count = get_visible_count();
+        if (old_visible !== visible_count) {
+          visible_count = get_visible_count();
+          build_dots();
+        }
+        show(index);
+      });
+      build_dots();
       show(0);
-    }
+  }
 
-    function initialize_carousels() {
-      var galleries = document.querySelectorAll(".acf-galerie-4-gallery--carousel");
-      Array.prototype.forEach.call(galleries, initialize_carousel);
+  function initialize_carousels() {
+    var galleries = document.querySelectorAll(".acf-galerie-4-gallery--carousel");
+    Array.prototype.forEach.call(galleries, initialize_carousel);
+  }
+
+  function trap_focus(event) {
+    if (!lightbox || lightbox.hidden) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close_lightbox();
+      return;
     }
     if (event.key === "ArrowLeft") {
       previous_image();

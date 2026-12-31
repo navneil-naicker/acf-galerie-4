@@ -39,11 +39,13 @@ class acfg4_frontend_gallery {
 	}
 
 	public function enqueue_script() {
+		$script_path = ACFG4_PLUGIN_DIR . '/assets/js/frontend-gallery.js';
+		$script_version = file_exists( $script_path ) ? filemtime( $script_path ) : ACFG4_VERSION;
 		wp_enqueue_script(
 			'acfg4-frontend-gallery',
 			ACFG4_PLUGIN_URL . 'assets/js/frontend-gallery.js',
 			array(),
-			ACFG4_VERSION,
+			$script_version,
 			true
 		);
 	}
