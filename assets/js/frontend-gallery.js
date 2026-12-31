@@ -155,19 +155,24 @@
         next.disabled = index >= max_index;
       }
 
+      function get_current_index() {
+        var active_dot = dots.querySelector(".is-active");
+        return active_dot ? Array.prototype.indexOf.call(dots.children, active_dot) : index;
+      }
+
       previous.addEventListener("click", function () {
-        show(index - 1);
+        show(get_current_index() - 1);
       });
       next.addEventListener("click", function () {
-        show(index + 1);
+        show(get_current_index() + 1);
       });
       wrapper.addEventListener("keydown", function (event) {
         if (event.key === "ArrowLeft") {
           event.preventDefault();
-          show(index - 1);
+          show(get_current_index() - 1);
         } else if (event.key === "ArrowRight") {
           event.preventDefault();
-          show(index + 1);
+          show(get_current_index() + 1);
         }
       });
       wrapper.addEventListener("touchstart", function (event) {
@@ -178,7 +183,8 @@
         var distance = event.changedTouches[0].clientX - touch_x;
         touch_x = null;
         if (Math.abs(distance) < 40) return;
-        show(distance > 0 ? index - 1 : index + 1);
+        var current_index = get_current_index();
+        show(distance > 0 ? current_index - 1 : current_index + 1);
       }, { passive: true });
       window.addEventListener("resize", function () {
         var old_visible = visible_count;
