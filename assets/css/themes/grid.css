@@ -4,8 +4,18 @@
   gap: 16px;
 }
 
-.acf-galerie-4-gallery--grid .acf-galerie-4-gallery__item--image img {
+.acf-galerie-4-gallery--grid .acf-galerie-4-gallery__item--image > a {
+  position: relative;
+  display: block;
+  height: auto;
   aspect-ratio: 4 / 3;
+}
+
+.acf-galerie-4-gallery--grid .acf-galerie-4-gallery__item--image img {
+  position: absolute;
+  inset: 0;
+  height: 100% !important;
+  aspect-ratio: auto !important;
 }
 
 .acf-galerie-4-gallery--grid .acf-galerie-4-gallery__item--video {

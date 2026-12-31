@@ -64,7 +64,7 @@ class acfg4_frontend_gallery {
 	}
 
 	private function get_builtin_themes() {
-		return array( 'grid', 'masonry', 'editorial', 'dark', 'compact', 'polaroid', 'rounded', 'spotlight', 'carousel' );
+		return array( 'grid', 'masonry', 'editorial', 'dark', 'compact', 'polaroid', 'rounded', 'spotlight' );
 	}
 
 	private function get_pdf_preview_url( $attachment_id, $size ) {

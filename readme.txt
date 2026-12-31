@@ -30,7 +30,7 @@ ACF Galerie 4 is a versatile WordPress plugin designed to simplify the creation 
 The live selection count and improved maximum-limit behavior are optional per field and disabled by default. Enable **Live Selection Count and Improved Maximum Limit** in the Galerie 4 field settings to show the selected item count in the field and media picker, and include existing items when limiting new selections.
 
 == Shortcode ==
-Use `[acf_galerie_4 field="gallery_field"]` in a post or page to display an ACF Galerie 4 field from the current post. Add `post_id="123"` to select another post, `size="large"` to choose the WordPress image size, `theme="masonry"` to choose a gallery design, `lightbox="false"` to disable the image lightbox, or `lightbox_caption="title"` to show the attachment Title in the lightbox. Available `lightbox_caption` values are `alt`, `title`, `caption` (default), `description`, and `none`. An empty Caption shows no lightbox caption. Available themes are `grid` (default), `masonry`, `editorial`, `dark`, `compact`, `polaroid`, `rounded`, `spotlight`, and `carousel`. Images open in a lightbox by default and link to their full-size file as a fallback. Non-image media is displayed as a file link or inline video player.
+Use `[acf_galerie_4 field="gallery_field"]` in a post or page to display an ACF Galerie 4 field from the current post. Add `post_id="123"` to select another post, `size="large"` to choose the WordPress image size, `theme="masonry"` to choose a gallery design, `lightbox="false"` to disable the image lightbox, or `lightbox_caption="title"` to show the attachment Title in the lightbox. Available `lightbox_caption` values are `alt`, `title`, `caption` (default), `description`, and `none`. An empty Caption shows no lightbox caption. Available themes are `grid` (default), `masonry`, `editorial`, `dark`, `compact`, `polaroid`, `rounded`, and `spotlight`. Images open in a lightbox by default and link to their full-size file as a fallback. Non-image media is displayed as a file link or inline video player.
 
 For a custom theme, use a unique lowercase slug such as `theme="mytheme"` and add CSS for `.acf-galerie-4-gallery--mytheme` in your theme stylesheet or WordPress Additional CSS. The plugin loads only the selected built-in theme CSS; custom theme CSS is supplied by your theme. WordPress video attachments play inline with controls. PDFs with WordPress-generated page previews show the preview image and link to the PDF; PDFs without previews remain file links. Other non-image/non-video media remain file links.
 
@@ -117,8 +117,7 @@ The ACF Galerie 4 plugin is also available in a professional version, offering m
 
 == Changelog ==
 = 1.5.0 =
-* [Added] Shortcode theme selection with `grid`, `masonry`, `editorial`, `dark`, `compact`, `polaroid`, `rounded`, `spotlight`, and `carousel` themes.
-* [Added] Carousel theme with previous/next controls, dots, keyboard arrows, touch swipe, and responsive sizing.
+* [Added] Shortcode theme selection with `grid`, `masonry`, `editorial`, `dark`, `compact`, `polaroid`, `rounded`, and `spotlight` themes.
 * [Added] Optional image lightbox with `lightbox="false"` shortcode support and direct full-size image fallback.
 * [Added] Custom theme CSS support using a unique `theme="mytheme"` shortcode slug and `.acf-galerie-4-gallery--mytheme` CSS.
 * [Added] WordPress-generated PDF first-page previews with a file-card fallback when no preview exists.
