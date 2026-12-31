@@ -680,9 +680,16 @@ class acfg4_register_field_type extends \acf_field
 			if (!is_array($mapping)) {
 				$mapping = array();
 			}
+			$mapping_changed = false;
 			if (isset($mapping[$old_media_id])) {
-				$mapping[$new_media_id] = $mapping[$old_media_id];
 				unset($mapping[$old_media_id]);
+				$mapping_changed = true;
+			}
+			if (isset($mapping[$new_media_id])) {
+				unset($mapping[$new_media_id]);
+				$mapping_changed = true;
+			}
+			if ($mapping_changed) {
 				update_post_meta($post_id, $meta_key, wp_json_encode($mapping));
 			}
 		}
