@@ -175,7 +175,7 @@
         '<div class="acf-galerie-4-cover-popup-overlay" hidden></div>' +
         '<div id="acf-galerie-4-cover-popup" class="acf-galerie-4-cover-popup" role="dialog" aria-modal="true" aria-labelledby="acf-galerie-4-cover-popup-title" hidden>' +
           '<div class="acf-galerie-4-cover-popup__header">' +
-            '<h2 id="acf-galerie-4-cover-popup-title">Edit this media</h2>' +
+            '<h2 id="acf-galerie-4-cover-popup-title">Edit</h2>' +
             '<div class="acf-galerie-4-cover-popup__tabs" role="tablist">' +
               '<button type="button" class="acf-galerie-4-cover-popup__tab is-active" data-tab="details" role="tab" aria-selected="true">Details</button>' +
               '<button type="button" class="acf-galerie-4-cover-popup__tab" data-tab="media" role="tab" aria-selected="false">Media</button>' +
