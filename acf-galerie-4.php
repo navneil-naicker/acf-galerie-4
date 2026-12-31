@@ -23,7 +23,7 @@ if ( ! class_exists( 'ACFG4' ) ) {
 	class ACFG4 {
 
 		public function initialize() {
-			$this->define( 'ACFG4_VERSION', '1.4.6' );
+			$this->define( 'ACFG4_VERSION', '1.4.7' );
 			$this->define( 'ACFG4_PLUGIN', __FILE__ );
 			$this->define( 'ACFG4_PLUGIN_BASENAME', plugin_basename( ACFG4_PLUGIN ) );
 			$this->define( 'ACFG4_PLUGIN_NAME', trim( dirname( ACFG4_PLUGIN_BASENAME ), '/' ) );

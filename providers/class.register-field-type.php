@@ -667,7 +667,12 @@ class acfg4_register_field_type extends \acf_field
 			$field_ids[$old_index] = $new_media_id;
 			$updated = update_field($field_key, $field_ids, $post_id);
 			if (false === $updated) {
-				wp_send_json_error(array('message' => __('Could not update the gallery field.', 'acf-galerie-4')), 400);
+				$field_name = is_array($field) ? (string) ($field['name'] ?? '') : '';
+				if (!$field_name) {
+					wp_send_json_error(array('message' => __('Could not update the gallery field.', 'acf-galerie-4')), 400);
+				}
+				update_post_meta($post_id, $field_name, $field_ids);
+				update_post_meta($post_id, '_' . $field_name, $field_key);
 			}
 
 			$meta_key = '_acfg4_gallery_covers_' . $field_key;

@@ -155,8 +155,15 @@
           alert(response && response.data && response.data.message ? response.data.message : "Could not replace the media.");
         }
       },
-      error: function () {
-        alert("Could not replace the media.");
+      error: function (xhr) {
+        var message = "Could not replace the media.";
+        try {
+          var response = JSON.parse(xhr.responseText);
+          if (response && response.data && response.data.message) {
+            message = response.data.message;
+          }
+        } catch (e) {}
+        alert(message);
       },
     });
   }
@@ -182,12 +189,19 @@
             '<label>Description<textarea name="description" rows="5" class="widefat"></textarea></label>' +
             '</div>' +
             '<div class="acf-galerie-4-cover-popup__panel" data-panel="media" role="tabpanel" hidden>' +
-              '<label class="acf-galerie-4-cover-popup__section-label">Cover Image</label>' +
-              '<div class="acf-galerie-4-cover-popup__actions">' +
-                '<button type="button" class="button button-primary acf-galerie-4-cover-popup__choose">Choose from Media Library</button>' +
-                '<button type="button" class="button acf-galerie-4-cover-popup__remove" disabled>Remove cover</button>' +
+              '<div class="acf-galerie-4-cover-popup__media-section">' +
+                '<label class="acf-galerie-4-cover-popup__section-label">Cover Image</label>' +
+                '<div class="acf-galerie-4-cover-popup__actions">' +
+                  '<button type="button" class="button button-primary acf-galerie-4-cover-popup__choose">Choose from Media Library</button>' +
+                  '<button type="button" class="button acf-galerie-4-cover-popup__remove" disabled>Remove cover</button>' +
+                '</div>' +
               '</div>' +
-              '<button type="button" class="button acf-galerie-4-cover-popup__replace">Replace Media</button>' +
+              '<div class="acf-galerie-4-cover-popup__media-section acf-galerie-4-cover-popup__media-section--replace">' +
+                '<label class="acf-galerie-4-cover-popup__section-label">Replace Media</label>' +
+                '<div class="acf-galerie-4-cover-popup__actions">' +
+                  '<button type="button" class="button acf-galerie-4-cover-popup__replace">Choose from Media Library</button>' +
+                '</div>' +
+              '</div>' +
             '</div>' +
           '</div>' +
           '<div class="acf-galerie-4-cover-popup__footer">' +
@@ -558,6 +572,7 @@
       $popup.find(".acf-galerie-4-cover-popup__remove").prop("disabled", true);
       close_cover_popup();
     });
+  });
 
     $(document).on("click", ".acf-galerie-4-cover-popup__replace", function () {
       var $popup = $("#acf-galerie-4-cover-popup");
@@ -605,7 +620,6 @@
       });
       frame.open();
     });
-  });
 
   $(document).on("click", ".acf-galerie-4-cover-popup-overlay", close_cover_popup);
 
