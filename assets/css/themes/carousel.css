@@ -29,6 +29,7 @@
 .acf-galerie-4-carousel__controls {
   position: absolute;
   inset: 0;
+  z-index: 2;
   pointer-events: none;
 }
 
