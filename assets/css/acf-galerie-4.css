@@ -141,6 +141,7 @@
   left: 50%;
   z-index: 100001;
   width: min(520px, calc(100% - 40px));
+  height: min(690px, calc(100vh - 40px));
   max-height: calc(100vh - 40px);
   box-sizing: border-box;
   display: flex;
@@ -246,10 +247,6 @@
   background: #f6f7f7;
 }
 
-.acf-galerie-4-cover-popup.is-media-tab .acf-galerie-4-cover-popup__footer {
-  display: none;
-}
-
 .acf-galerie-4-cover-popup__save-details {
   margin: 0;
 }
@@ -261,6 +258,7 @@
 @media (max-width: 600px) {
   .acf-galerie-4-cover-popup {
     width: calc(100% - 24px);
+    height: calc(100vh - 24px);
     max-height: calc(100vh - 24px);
   }
 
@@ -277,6 +275,10 @@
   }
 
   .acf-galerie-4-cover-popup__actions .button {
+    width: 100%;
+  }
+
+  .acf-galerie-4-cover-popup__save-details {
     width: 100%;
   }
 }

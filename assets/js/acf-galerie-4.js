@@ -55,7 +55,8 @@
     var $img = $tile.find("img").first();
     var $file_name = $tile.find(".acf-galerie-4-file-name");
     var file_name_text = $file_name.text();
-    var source = cover_url || preview_url || fallback_icon;
+    var media_image_url = $tile.attr("data-media-image-url") || "";
+    var source = cover_url || preview_url || media_image_url || fallback_icon;
     if (!source) return;
 
     $img.attr("src", source);
@@ -406,10 +407,18 @@
       var pdf = is_pdf(attachment);
       var preview_url = "";
       var cover_url = "";
+      var media_image_url = "";
       var cover_mapping = $(container).data("cover-urls") || {};
       cover_url = cover_mapping[attachment.id] || "";
       if (pdf) {
         preview_url = attachment.sizes && attachment.sizes.thumbnail ? attachment.sizes.thumbnail.url : "";
+      }
+      if (attachment && attachment.type === "image") {
+        media_image_url =
+          (attachment.sizes && attachment.sizes.medium && attachment.sizes.medium.url) ||
+          (attachment.sizes && attachment.sizes.full && attachment.sizes.full.url) ||
+          attachment.url ||
+          "";
       }
 
       if (cover_url) {
@@ -429,7 +438,7 @@
         thumbnail_class = "acf-galerie-4-attachment-thumbnail";
       }
 
-      $html += '<div data-id="' + attachment.id + '" data-cover-id="' + (cover_url ? "1" : "") + '" data-preview-url="' + (preview_url || "") + '" data-fallback-icon="' + attrEscaped(attachment.icon) + '" data-alt="' + attrEscaped(attachment.alt) + '" data-title="' + titleAttr + '" data-caption="' + attrEscaped(attachment.caption) + '" data-description="' + attrEscaped(attachment.description) + '" class="attachment-thumbnail-container attachment-thumbnail-container-' + attachment.id + ' ' + thumbnail_class + '">';
+      $html += '<div data-id="' + attachment.id + '" data-cover-id="' + (cover_url ? "1" : "") + '" data-preview-url="' + (preview_url || "") + '" data-fallback-icon="' + attrEscaped(attachment.icon) + '" data-media-image-url="' + attrEscaped(media_image_url) + '" data-alt="' + attrEscaped(attachment.alt) + '" data-title="' + titleAttr + '" data-caption="' + attrEscaped(attachment.caption) + '" data-description="' + attrEscaped(attachment.description) + '" class="attachment-thumbnail-container attachment-thumbnail-container-' + attachment.id + ' ' + thumbnail_class + '">';
       $html += '  <input type="hidden" name="' + dataset.field_name + '[]" value="' + attachment.id + '" />';
       $html += '  <div class="acf-galerie-4-media-actions">';
       $html += '    <button type="button" class="acf-galerie-4-remove-attachment" title="Remove this media">';
