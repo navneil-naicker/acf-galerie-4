@@ -173,33 +173,35 @@
     if (!$popup.length) {
       $("body").append(
         '<div class="acf-galerie-4-cover-popup-overlay" hidden></div>' +
-        '<div id="acf-galerie-4-cover-popup" class="acf-galerie-4-cover-popup" role="dialog" aria-modal="true" aria-labelledby="acf-galerie-4-cover-popup-title" hidden>' +
+        '<div id="acf-galerie-4-cover-popup" class="acf-galerie-4-cover-popup" role="dialog" aria-modal="true" aria-labelledby="acf-galerie-4-cover-popup-title" aria-describedby="acf-galerie-4-cover-popup-description" hidden>' +
           '<div class="acf-galerie-4-cover-popup__header">' +
             '<h2 id="acf-galerie-4-cover-popup-title">Edit</h2>' +
+            '<p id="acf-galerie-4-cover-popup-description" class="screen-reader-text">Edit attachment details, choose or remove a cover image, or replace this media.</p>' +
             '<div class="acf-galerie-4-cover-popup__tabs" role="tablist">' +
-              '<button type="button" class="acf-galerie-4-cover-popup__tab is-active" data-tab="details" role="tab" aria-selected="true">Details</button>' +
-              '<button type="button" class="acf-galerie-4-cover-popup__tab" data-tab="media" role="tab" aria-selected="false">Media</button>' +
+              '<button type="button" id="acf-galerie-4-details-tab" class="acf-galerie-4-cover-popup__tab is-active" data-tab="details" role="tab" aria-selected="true" aria-controls="acf-galerie-4-details-panel">Details</button>' +
+              '<button type="button" id="acf-galerie-4-media-tab" class="acf-galerie-4-cover-popup__tab" data-tab="media" role="tab" aria-selected="false" aria-controls="acf-galerie-4-media-panel">Media</button>' +
             '</div>' +
           '</div>' +
           '<div class="acf-galerie-4-cover-popup__body">' +
-            '<div class="acf-galerie-4-cover-popup__panel is-active" data-panel="details" role="tabpanel">' +
+            '<div id="acf-galerie-4-details-panel" class="acf-galerie-4-cover-popup__panel is-active" data-panel="details" role="tabpanel" aria-labelledby="acf-galerie-4-details-tab">' +
             '<label>Alt Text<input type="text" name="alt" class="widefat"></label>' +
             '<label>Title<input type="text" name="title" class="widefat"></label>' +
             '<label>Caption<textarea name="caption" rows="3" class="widefat"></textarea></label>' +
             '<label>Description<textarea name="description" rows="5" class="widefat"></textarea></label>' +
             '</div>' +
-            '<div class="acf-galerie-4-cover-popup__panel" data-panel="media" role="tabpanel" hidden>' +
+            '<div id="acf-galerie-4-media-panel" class="acf-galerie-4-cover-popup__panel" data-panel="media" role="tabpanel" aria-labelledby="acf-galerie-4-media-tab" hidden>' +
               '<div class="acf-galerie-4-cover-popup__media-section">' +
                 '<label class="acf-galerie-4-cover-popup__section-label">Cover Image</label>' +
                 '<div class="acf-galerie-4-cover-popup__actions">' +
-                  '<button type="button" class="button button-primary acf-galerie-4-cover-popup__choose">Choose from Media Library</button>' +
-                  '<button type="button" class="button acf-galerie-4-cover-popup__remove" disabled>Remove cover</button>' +
+                  '<button type="button" class="button button-primary acf-galerie-4-cover-popup__choose" aria-label="Choose or upload a cover image from the WordPress Media Library">Choose from Media Library</button>' +
+                  '<button type="button" class="button acf-galerie-4-cover-popup__remove" disabled aria-describedby="acf-galerie-4-remove-cover-help">Remove cover</button>' +
+                  '<span id="acf-galerie-4-remove-cover-help" class="acf-galerie-4-cover-popup__remove-help">A custom cover is not currently set.</span>' +
                 '</div>' +
               '</div>' +
               '<div class="acf-galerie-4-cover-popup__media-section acf-galerie-4-cover-popup__media-section--replace">' +
                 '<label class="acf-galerie-4-cover-popup__section-label">Replace Media</label>' +
                 '<div class="acf-galerie-4-cover-popup__actions">' +
-                  '<button type="button" class="button acf-galerie-4-cover-popup__replace">Choose from Media Library</button>' +
+                  '<button type="button" class="button acf-galerie-4-cover-popup__replace" aria-label="Replace this media from the WordPress Media Library">Choose from Media Library</button>' +
                 '</div>' +
               '</div>' +
             '</div>' +
@@ -218,7 +220,11 @@
     var $popup = get_cover_popup();
     var $overlay = $(".acf-galerie-4-cover-popup-overlay");
     $popup.data("tile", $tile);
-    $popup.find(".acf-galerie-4-cover-popup__remove").prop("disabled", Number($tile.attr("data-cover-id")) <= 0);
+    var has_cover = Number($tile.attr("data-cover-id")) > 0;
+    $popup.find(".acf-galerie-4-cover-popup__remove").prop("disabled", !has_cover);
+    $popup.find("#acf-galerie-4-remove-cover-help").text(
+      has_cover ? "Remove the current custom cover." : "A custom cover is not currently set."
+    );
     $popup.find('[name="alt"]').val($tile.data("alt") || "");
     $popup.find('[name="title"]').val($tile.data("title") || "");
     $popup.find('[name="caption"]').val($tile.data("caption") || "");
@@ -230,12 +236,46 @@
     $popup.find('.acf-galerie-4-cover-popup__panel[data-panel="details"]').addClass("is-active").prop("hidden", false);
     $overlay.prop("hidden", false);
     $popup.prop("hidden", false);
+    $popup.data("trigger", $tile.closest(".attachment-thumbnail-container").find(".acf-galerie-4-edit-cover"));
+    $popup.find('.acf-galerie-4-cover-popup__tab.is-active').trigger("focus");
   }
 
   function close_cover_popup() {
+    var $popup = $("#acf-galerie-4-cover-popup");
+    var $trigger = $popup.data("trigger");
     $(".acf-galerie-4-cover-popup-overlay").prop("hidden", true);
-    $("#acf-galerie-4-cover-popup").prop("hidden", true).removeData("tile");
+    $popup.prop("hidden", true).removeData("tile");
+    if ($trigger && $trigger.length) {
+      $trigger.trigger("focus");
+    }
   }
+
+  function trap_popup_focus(event) {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close_cover_popup();
+      return;
+    }
+    if (event.key !== "Tab") return;
+
+    var $popup = $("#acf-galerie-4-cover-popup");
+    if ($popup.prop("hidden")) return;
+    var $focusable = $popup.find(
+      'button:not([disabled]):visible, input:not([disabled]):visible, textarea:not([disabled]):visible, select:not([disabled]):visible, [tabindex]:not([tabindex="-1"]):visible'
+    );
+    if (!$focusable.length) return;
+    var $first = $focusable.first();
+    var $last = $focusable.last();
+    if (event.shiftKey && document.activeElement === $first[0]) {
+      event.preventDefault();
+      $last.trigger("focus");
+    } else if (!event.shiftKey && document.activeElement === $last[0]) {
+      event.preventDefault();
+      $first.trigger("focus");
+    }
+  }
+
+  $(document).on("keydown", trap_popup_focus);
 
   $(document).on("click", ".acf-galerie-4-cover-popup__tab", function () {
     var $tab = $(this);
@@ -246,6 +286,15 @@
     $popup.find(".acf-galerie-4-cover-popup__panel").removeClass("is-active").prop("hidden", true);
     $popup.find('.acf-galerie-4-cover-popup__panel[data-panel="' + tab + '"]').addClass("is-active").prop("hidden", false);
     $popup.toggleClass("is-media-tab", tab === "media");
+  });
+
+  $(document).on("keydown", ".acf-galerie-4-cover-popup__tab", function (event) {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    var $tabs = $(".acf-galerie-4-cover-popup__tab");
+    var index = $tabs.index(this);
+    var next_index = event.key === "ArrowRight" ? (index + 1) % $tabs.length : (index - 1 + $tabs.length) % $tabs.length;
+    $tabs.eq(next_index).trigger("click").trigger("focus");
   });
 
   function wp_media_library(container, dataset) {
@@ -552,6 +601,7 @@
         $(container).data("cover-urls", cover_urls);
         update_pdf_cover($tile, data.cover_url, data.preview_url, data.cover_id, $tile.data("fallback-icon"));
         $popup.find(".acf-galerie-4-cover-popup__remove").prop("disabled", false);
+        $popup.find("#acf-galerie-4-remove-cover-help").text("Remove the current custom cover.");
         close_cover_popup();
       });
     });
@@ -570,6 +620,7 @@
       $(container).data("cover-urls", cover_urls);
       update_pdf_cover($tile, "", data.preview_url, 0, $tile.data("fallback-icon"));
       $popup.find(".acf-galerie-4-cover-popup__remove").prop("disabled", true);
+      $popup.find("#acf-galerie-4-remove-cover-help").text("A custom cover is not currently set.");
       close_cover_popup();
     });
   });

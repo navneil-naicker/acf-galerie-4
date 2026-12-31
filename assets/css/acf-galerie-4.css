@@ -239,6 +239,13 @@
   margin: 0;
 }
 
+.acf-galerie-4-cover-popup__remove-help {
+  flex-basis: 100%;
+  color: #646970;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
 .acf-galerie-4-cover-popup__media-section--replace {
   margin-top: 22px;
   padding-top: 20px;

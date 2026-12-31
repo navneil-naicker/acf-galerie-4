@@ -4,7 +4,7 @@ Donate link: https://buymeacoffee.com/navzme
 Tags: acf, gallery, images, videos, media
 Requires at least: 5.8
 Tested up to: 7.0
-Stable tag: 1.4.7
+Stable tag: 1.5.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -55,11 +55,9 @@ The ACF Galerie 4 plugin is also available in a professional version, offering m
 3. Install and Activate ACF Galerie 4 from your Plugins page
 
 == Changelog ==
-= 1.4.7 =
+= 1.5.0 =
 * [Added] Shortcode theme selection with `grid`, `masonry`, `editorial`, `dark`, `compact`, `polaroid`, `rounded`, and `spotlight` themes.
 * [Added] Custom theme CSS support using a unique `theme="mytheme"` shortcode slug and `.acf-galerie-4-gallery--mytheme` CSS.
-* [Added] Split theme assets so only the selected built-in theme CSS is loaded.
-* [Added] Inline playback for WordPress video attachments with controls and metadata preload.
 * [Added] WordPress-generated PDF first-page previews with a file-card fallback when no preview exists.
 * [Added] Optional custom cover images for images, videos, PDFs, audio, and other media.
 * [Added] Media editor popup with Alt Text, Title, Caption, and Description fields.
