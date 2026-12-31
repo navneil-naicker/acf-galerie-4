@@ -168,37 +168,6 @@
   line-height: 1.3;
 }
 
-.acf-galerie-4-cover-popup__tabs {
-  display: flex;
-  gap: 20px;
-  margin-top: 14px;
-}
-
-.acf-galerie-4-cover-popup__tab {
-  padding: 0 0 8px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  color: #646970;
-  background: transparent;
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.acf-galerie-4-cover-popup__tab.is-active {
-  border-bottom-color: #2271b1;
-  color: #2271b1;
-}
-
-.acf-galerie-4-cover-popup h3 {
-  margin: 24px 0 10px;
-}
-
-.acf-galerie-4-cover-popup__section-label {
-  display: block;
-  margin: 0 0 10px;
-  font-weight: 600;
-}
-
 .acf-galerie-4-cover-popup label {
   display: block;
   margin-bottom: 12px;
@@ -217,60 +186,19 @@
   padding: 20px 24px;
 }
 
-.acf-galerie-4-cover-popup__panel[hidden],
 .acf-galerie-4-cover-popup[hidden],
 .acf-galerie-4-cover-popup-overlay[hidden] {
   display: none !important;
 }
 
-.acf-galerie-4-cover-popup__body > label:not(.acf-galerie-4-cover-popup__section-label) {
+.acf-galerie-4-cover-popup__body > label {
   margin-top: 18px;
-}
-
-.acf-galerie-4-cover-popup__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.acf-galerie-4-cover-popup__actions .button {
-  margin: 0;
-}
-
-.acf-galerie-4-cover-popup__remove-help {
-  flex-basis: 100%;
-  color: #646970;
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-.acf-galerie-4-cover-popup__media-section--replace {
-  margin-top: 22px;
-  padding-top: 20px;
-  border-top: 1px solid #dcdcde;
-}
-
-.acf-galerie-4-cover-popup__media-section--replace .acf-galerie-4-cover-popup__section-label {
-  margin-top: 0;
-}
-
-.acf-galerie-4-cover-popup__replace {
-  color: #2271b1;
-  border-color: #2271b1;
-  background: #fff;
-}
-
-.acf-galerie-4-cover-popup__replace:hover {
-  color: #135e96;
-  border-color: #135e96;
-  background: #f6f7f7;
 }
 
 .acf-galerie-4-cover-popup__footer {
   display: flex;
   justify-content: flex-end;
+  gap: 8px;
   padding: 14px 24px;
   border-top: 1px solid #dcdcde;
   background: #f6f7f7;
@@ -280,9 +208,6 @@
   margin: 0;
 }
 
-.acf-galerie-4-cover-popup__replace {
-  margin: 0;
-}
 
 @media (max-width: 600px) {
   .acf-galerie-4-cover-popup {
@@ -298,16 +223,16 @@
     padding-right: 18px;
   }
 
-  .acf-galerie-4-cover-popup__actions {
-    align-items: stretch;
+  .acf-galerie-4-cover-popup__footer {
     flex-direction: column;
-  }
-
-  .acf-galerie-4-cover-popup__actions .button {
-    width: 100%;
+    gap: 8px;
   }
 
   .acf-galerie-4-cover-popup__save-details {
+    width: 100%;
+  }
+
+  .acf-galerie-4-cover-popup__close {
     width: 100%;
   }
 }

@@ -34,6 +34,67 @@ Use `[acf_galerie_4 field="gallery_field"]` in a post or page to display an ACF 
 
 For a custom theme, use a unique lowercase slug such as `theme="mytheme"` and add CSS for `.acf-galerie-4-gallery--mytheme` in your theme stylesheet or WordPress Additional CSS. The plugin loads only the selected built-in theme CSS; custom theme CSS is supplied by your theme. WordPress video attachments play inline with controls. PDFs with WordPress-generated page previews show the preview image and link to the PDF; PDFs without previews remain file links. Other non-image/non-video media remain file links.
 
+== Custom Themes ==
+You can create a custom gallery visual theme without editing the plugin files.
+
+Use a unique lowercase shortcode theme slug:
+
+`[acf_galerie_4 field="gallery1" theme="mytheme"]`
+
+Add CSS for that slug using the `.acf-galerie-4-gallery--mytheme` selector. The CSS can be added in WordPress Appearance > Customize > Additional CSS, a child theme stylesheet, a theme stylesheet, or a custom plugin.
+
+Example:
+
+```
+.acf-galerie-4-gallery--mytheme {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.acf-galerie-4-gallery--mytheme
+.acf-galerie-4-gallery__item--image img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.acf-galerie-4-gallery--mytheme
+.acf-galerie-4-gallery__item--file > a {
+  min-height: 160px;
+  border-radius: 12px;
+  background: #f6f7f7;
+}
+```
+
+The plugin loads its shared base stylesheet from `assets/css/theme.css`. Built-in themes are stored separately in `assets/css/themes/`, and only the selected built-in theme CSS is loaded.
+
+Custom themes do not have a plugin CSS file. The website owner or developer must provide the custom CSS. Use a unique slug such as `mytheme`, `portfolio-grid`, or `client-dark`.
+
+For a reusable child theme CSS file, enqueue it from the child theme `functions.php`:
+
+```
+add_action( 'wp_enqueue_scripts', function () {
+	wp_enqueue_style(
+		'acfg4-mytheme',
+		get_stylesheet_directory_uri() . '/assets/css/acfg4-mytheme.css',
+		array( 'acfg4-frontend-gallery' ),
+		'1.0.0'
+	);
+} );
+```
+
+For a custom plugin, enqueue the CSS with `acfg4-frontend-gallery` as a dependency so the shared base CSS loads first.
+
+Use the custom theme selector in the custom CSS file:
+
+```
+.acf-galerie-4-gallery--mytheme {
+  /* Custom layout and appearance */
+}
+```
+
 === Links ===
 * [Website](https://galerie4.com/?utm_source=wordpress.org&utm_medium=free)
 * [Support](https://galerie4.com/support)
@@ -59,14 +120,9 @@ The ACF Galerie 4 plugin is also available in a professional version, offering m
 * [Added] Shortcode theme selection with `grid`, `masonry`, `editorial`, `dark`, `compact`, `polaroid`, `rounded`, and `spotlight` themes.
 * [Added] Custom theme CSS support using a unique `theme="mytheme"` shortcode slug and `.acf-galerie-4-gallery--mytheme` CSS.
 * [Added] WordPress-generated PDF first-page previews with a file-card fallback when no preview exists.
-* [Added] Optional custom cover images for images, videos, PDFs, audio, and other media.
 * [Added] Media editor popup with Alt Text, Title, Caption, and Description fields.
-* [Added] Replace Media workflow using the WordPress Media Library.
-* [Added] Details and Media tabs in the media editor popup.
 * [Added] Hover action container for Edit this media and Remove this media controls.
-* [Improved] Cover image priority: custom cover, WordPress PDF preview, then file card.
-* [Improved] Media editor popup layout, responsive behavior, tab spacing, and Save Changes footer.
-* [Improved] Custom cover mappings are stored per post and ACF field key.
+* [Improved] Media editor popup layout, responsive behavior, and Save Changes footer.
 * [Fixed] Existing WordPress PDF thumbnail metadata is now used in the admin gallery.
 
 = 1.4.6 =

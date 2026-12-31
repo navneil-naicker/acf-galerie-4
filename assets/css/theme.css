@@ -30,12 +30,6 @@
   object-fit: cover;
 }
 
-.acf-galerie-4-gallery__item--cover > a > img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
 
 .acf-galerie-4-gallery__item--video .wp-video {
   width: 100% !important;

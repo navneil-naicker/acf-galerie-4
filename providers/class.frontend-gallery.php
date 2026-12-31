@@ -54,34 +54,6 @@ class acfg4_frontend_gallery {
 		return array( 'grid', 'masonry', 'editorial', 'dark', 'compact', 'polaroid', 'rounded', 'spotlight' );
 	}
 
-	private function get_media_cover_id( $attachment_id, $field_key, $post_id ) {
-		$mapping = json_decode( (string) get_post_meta( $post_id, '_acfg4_gallery_covers_' . sanitize_key( $field_key ), true ), true );
-		if ( ! is_array( $mapping ) ) {
-			return 0;
-		}
-
-		$cover_id = (int) ( $mapping[ $attachment_id ] ?? 0 );
-		if ( ! $cover_id || ! wp_attachment_is_image( $cover_id ) ) {
-			return 0;
-		}
-
-		return $cover_id;
-	}
-
-	private function get_media_cover_url( $attachment_id, $field_key, $post_id, $size ) {
-		$cover_id = $this->get_media_cover_id( $attachment_id, $field_key, $post_id );
-		if ( ! $cover_id ) {
-			return '';
-		}
-
-		$image = wp_get_attachment_image_src( $cover_id, $size );
-		if ( ! is_array( $image ) || empty( $image[0] ) ) {
-			$image = wp_get_attachment_image_src( $cover_id, 'full' );
-		}
-
-		return is_array( $image ) && ! empty( $image[0] ) ? $image[0] : '';
-	}
-
 	private function get_pdf_preview_url( $attachment_id, $size ) {
 		$metadata = wp_get_attachment_metadata( $attachment_id );
 		if ( ! is_array( $metadata ) || ! is_array( $metadata['sizes'] ?? null ) ) {
@@ -177,26 +149,7 @@ class acfg4_frontend_gallery {
 				continue;
 			}
 
-			$cover_url = $this->get_media_cover_url( $attachment_id, $field['key'] ?? '', $post_id, $size );
 			if ( wp_attachment_is_image( $attachment_id ) ) {
-				if ( $cover_url ) {
-					$cover_id = $this->get_media_cover_id( $attachment_id, $field['key'] ?? '', $post_id );
-					$image = wp_get_attachment_image(
-						$cover_id,
-						$size ?: 'medium_large',
-						false,
-						array( 'class' => 'acf-galerie-4-gallery__image' )
-					);
-					if ( $image ) {
-						$items .= sprintf(
-							'<li class="acf-galerie-4-gallery__item acf-galerie-4-gallery__item--image acf-galerie-4-gallery__item--cover"><a href="%1$s">%2$s</a></li>',
-							esc_url( $url ),
-							$image
-						);
-						continue;
-					}
-				}
-
 				$image = wp_get_attachment_image(
 					$attachment_id,
 					$size ?: 'medium_large',
@@ -222,9 +175,6 @@ class acfg4_frontend_gallery {
 					'preload'  => 'metadata',
 					'controls' => 'controls',
 				);
-				if ( $cover_url ) {
-					$video_attributes['poster'] = $cover_url;
-				}
 				$video = wp_video_shortcode(
 					$video_attributes
 				);
@@ -234,8 +184,7 @@ class acfg4_frontend_gallery {
 				}
 
 				$items .= sprintf(
-					'<li class="acf-galerie-4-gallery__item acf-galerie-4-gallery__item--video%s">%s</li>',
-					$cover_url ? ' acf-galerie-4-gallery__item--cover' : '',
+					'<li class="acf-galerie-4-gallery__item acf-galerie-4-gallery__item--video">%s</li>',
 					$video
 				);
 				continue;
@@ -243,14 +192,11 @@ class acfg4_frontend_gallery {
 
 			$title     = get_the_title( $attachment_id );
 			if ( 'application/pdf' === get_post_mime_type( $attachment_id ) ) {
-				$preview_url = $cover_url ?: $this->get_pdf_preview_url( $attachment_id, $size );
+				$preview_url = $this->get_pdf_preview_url( $attachment_id, $size );
 				if ( $preview_url ) {
-					$alt = $cover_url
-						? ( $title ? sprintf( __( 'Cover for %s', 'acf-galerie-4' ), $title ) : __( 'PDF cover', 'acf-galerie-4' ) )
-						: ( $title ? sprintf( __( 'Preview of %s', 'acf-galerie-4' ), $title ) : __( 'PDF preview', 'acf-galerie-4' ) );
+					$alt = $title ? sprintf( __( 'Preview of %s', 'acf-galerie-4' ), $title ) : __( 'PDF preview', 'acf-galerie-4' );
 					$items .= sprintf(
-						'<li class="acf-galerie-4-gallery__item acf-galerie-4-gallery__item--pdf acf-galerie-4-gallery__item--pdf-preview%1$s"><a href="%2$s"><img src="%3$s" alt="%4$s" loading="lazy" decoding="async"></a></li>',
-						$cover_url ? ' acf-galerie-4-gallery__item--cover' : '',
+						'<li class="acf-galerie-4-gallery__item acf-galerie-4-gallery__item--pdf acf-galerie-4-gallery__item--pdf-preview"><a href="%1$s"><img src="%2$s" alt="%3$s" loading="lazy" decoding="async"></a></li>',
 						esc_url( $url ),
 						esc_url( $preview_url ),
 						esc_attr( $alt )
@@ -258,15 +204,6 @@ class acfg4_frontend_gallery {
 					continue;
 				}
 
-				if ( $cover_url ) {
-					$items .= sprintf(
-						'<li class="acf-galerie-4-gallery__item acf-galerie-4-gallery__item--file acf-galerie-4-gallery__item--cover"><a href="%1$s"><img src="%2$s" alt="%3$s" loading="lazy" decoding="async"></a></li>',
-						esc_url( $url ),
-						esc_url( $cover_url ),
-						esc_attr( $title ?: __( 'Media cover', 'acf-galerie-4' ) )
-					);
-					continue;
-				}
 			}
 
 			$file_path = wp_parse_url( $url, PHP_URL_PATH );
