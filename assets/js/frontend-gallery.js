@@ -106,6 +106,8 @@
       var index = 0;
       var touch_x = null;
       var visible_count = 3;
+      var previous_pointer_handled = false;
+      var next_pointer_handled = false;
       var id = "acf-galerie-4-carousel-" + (++carousel_count);
       gallery.id = id;
       wrapper.setAttribute("aria-controls", id);
@@ -160,10 +162,26 @@
         return active_dot ? Array.prototype.indexOf.call(dots.children, active_dot) : index;
       }
 
-      previous.addEventListener("click", function () {
+      previous.addEventListener("pointerdown", function () {
+        previous_pointer_handled = true;
         show(get_current_index() - 1);
       });
+      previous.addEventListener("click", function () {
+        if (previous_pointer_handled) {
+          previous_pointer_handled = false;
+          return;
+        }
+        show(get_current_index() - 1);
+      });
+      next.addEventListener("pointerdown", function () {
+        next_pointer_handled = true;
+        show(get_current_index() + 1);
+      });
       next.addEventListener("click", function () {
+        if (next_pointer_handled) {
+          next_pointer_handled = false;
+          return;
+        }
         show(get_current_index() + 1);
       });
       wrapper.addEventListener("keydown", function (event) {
